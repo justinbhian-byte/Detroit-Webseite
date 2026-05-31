@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detroit: Die Spaltung der Stadt</title>
+    <style>
+        :root {
+            --light-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-dark: #2d3436;
+            --text-muted: #636e72;
+            --industry-color: #e67e22; /* Helleres Industrie-Orange */
+            --tech-color: #0984e3;     /* Klares Tech-Blau */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e5e5;
+            position: relative;
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: 2.6rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-dark);
+            font-weight: 800;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* Interaktiver Splitscreen (Helles Design) */
+        .container {
+            position: relative;
+            width: 100%;
+            height: 75vh;
+            display: flex;
+        }
+
+        .split {
+            position: relative;
+            flex: 1;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 3rem;
+            transition: flex 0.6s ease-in-out, filter 0.5s ease;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .split::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.15; /* Subtiler im hellen Design */
+            transition: transform 0.6s ease, opacity 0.6s ease;
+            z-index: 1;
+        }
+
+        .left::before {
+            background-image: url('https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80');
+        }
+
+        .right::before {
+            background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80');
+        }
+
+        .left {
+            background: linear-gradient(135deg, #fff5eb, #ffe0cc);
+            border-right: 1px solid #e5e5e5;
+        }
+
+        .right {
+            background: linear-gradient(135deg, #edf7ed, #e3f2fd);
+        }
+
+        /* Interaktiver Hover-Effekt */
+        .container:has(.left:hover) .left { flex: 1.8; }
+        .container:has(.left:hover) .right { flex: 0.6; filter: blur(1px); }
+        .container:has(.right:hover) .right { flex: 1.8; }
+        .container:has(.right:hover) .left { flex: 0.6; filter: blur(1px); }
+
+        .split:hover::before {
+            transform: scale(1.03);
+            opacity: 0.25;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .content h2 {
+            font-size: 2.3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .left h2 { color: #d35400; }
+        .right h2 { color: var(--tech-color); }
+
+        .content p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #4a4a4a;
+        }
+
+        /* Info-Dashboard Sektion */
+        .dashboard {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard h3 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 3rem;
+            color: var(--text-dark);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 2.5rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid #fff;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .card.industry-card { border-color: var(--industry-color); }
+        .card.tech-card { border-color: var(--tech-color); }
+
+        .card h4 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+
+        .card p {
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .stat {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin: 0.5rem 0 1rem 0;
+            display: block;
+        }
+
+        .industry-card .stat { color: var(--industry-color); }
+        .tech-card .stat { color: var(--tech-color); }
+
+        /* Interaktive Fakten-Box */
+        .interactive-section {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: #ffffff;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        .btn {
+            background: var(--tech-color);
+            color: #fff;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(9, 132, 227, 0.3);
+        }
+
+        .btn:hover {
+            background: #076bba;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(9, 132, 227, 0.4);
+        }
+
+        #fact-box {
+            margin-top: 2rem;
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            min-height: 60px;
+            color: var(--text-dark);
+            line-height: 1.6;
+            transition: opacity 0.3s ease;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2.5rem;
+            background: #ffffff;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid #e5e5e5;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Detroit: Eine Stadt, zwei Welten</h1>
+        <p>Die ungleiche Dynamik zwischen traditioneller Industrie und digitalem Aufbruch</p>
+    </header>
+
+    <!-- Splitscreen-Bereich (Hell) -->
+    <section class="container">
+        <div class="split left">
+            <div class="content">
+                <h2>Die alte Industrie</h2>
+                <p>Einst das Herz von "Motor City". Die Deindustrialisierung hinterließ verlassene Fabrikhallen, Arbeitslosigkeit und städtebauliche Narben. Doch der traditionelle Sektor kämpft um seine Existenz.</p>
+            </div>
+        </div>
+        <div class="split right">
+            <div class="content">
+                <h2>Der High-Tech Boom</h2>
+                <p>Das neue Detroit lockt Start-ups, Software-Entwickler und autonome Fahrzeugforschung an. Ein digitaler Frühling, der jedoch bisher nur in bestimmten Vierteln (wie Midtown und Downtown) stattfindet.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Sektion -->
+    <section class="dashboard">
+        <h3>Sozialräumliche Disparitäten im Fokus</h3>
+        <div class="grid">
+            <div class="card industry-card">
+                <h4>Erbe der Autostadt</h4>
+                <span class="stat">-60%</span>
+                <p>Einwohnerverlust seit den 1950er Jahren durch den Niedergang der klassischen Fertigungsindustrie.</p>
+            </div>
+            <div class="card tech-card">
+                <h4>Digitale Oase</h4>
+                <span class="stat">Viertel</span>
+                <p>Konzentration von Tech-Hubs und Luxus-Sanierungen auf nur wenige, wohlhabende Innenstadtbezirke.</p>
+            </div>
+            <div class="card industry-card">
+                <h4>Strukturelle Krise</h4>
+                <span class="stat">30%+</span>
+                <p>Armutsquote in den umliegenden Wohngebieten außerhalb der neuen High-Tech-Zonen.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interaktive Fakten-Box -->
+    <section class="interactive-section">
+        <h3 style="margin-bottom: 0.5rem;">Erfahre mehr über Detroits Wandel</h3>
+        <p style="margin-bottom: 2rem; color: var(--text-muted);">Klicke auf den Button, um die Disparitäten genauer zu verstehen.</p>
+        <button class="btn" onclick="showNextFact()">Nächsten Fakt anzeigen</button>
+        <div id="fact-box">Klicke auf den Button, um zu starten...</div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Geografische Fallstudie: Detroit. Entwickelt für Bildungszwecke.</p>
+    </footer>
+
+    <script>
+        const facts = [
+            "Fakt 1: Während in Downtown Tech-Giganten wie Apple und Microsoft Bildungszentren eröffnen, fehlt in einigen Außenbezirken noch immer grundlegende Infrastruktur.",
+            "Fakt 2: Die 'Gentrifierung' sorgt dafür, dass Mieten in den Tech-Zonen explodieren, während alteingesessene Arbeiter verdrängt werden.",
+            "Fakt 3: Die neue Autoindustrie ist tech-getrieben: In Detroit wird heute intensiv an autonomem Fahren und E-Mobilität geforscht – benötigt aber völlig andere Fachkräfte als früher.",
+            "Fakt 4: Initiativen versuchen heute, die Kluft zu überbrücken, indem sie Code-Schulen in ehemals armen Industrievierteln gründen."
+        ];
+
+        let currentFactIndex = 0;
+
+        function showNextFact() {
+            const factBox = document.getElementById('fact-box');
+            factBox.style.opacity = 0;
+            
+            setTimeout(() => {
+                factBox.innerText = facts[currentFactIndex];
+                factBox.style.opacity = 1;
+                currentFactIndex = (currentFactIndex + 1) % facts.length;
+            }, 200);
+        }
+    </script>
+</body>
+</html>
